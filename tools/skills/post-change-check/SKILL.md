@@ -66,6 +66,13 @@ description: 在代码或文档改动后执行最后一轮仓库感知检查。�
 
 按改动区域回查专项 skill：完整门禁见 `AGENTS.md` 0.3；技术栈为 Java 系（见 `docs/project-profile.md` 技术栈字段）且本次改动命中 Controller / OpenAPI、错误码 / i18n、MyBatis、异步、防腐层、事务、分布式锁、服务结构或测试时，重读对应 `tools/skills/java-*` SKILL.md 的“校验清单 / Review”章节后再收口。
 
+请求/响应、record、继承或 OpenAPI 变更时，分别核对：
+
+- 运行时 JSON：字段路径、嵌套、类型、null/省略、单位和枚举；
+- Java/OpenAPI/codegen：组件名、`$ref`、`allOf`、requiredness、nullable 与生成客户端类型。
+
+响应模型重构应运行代表性序列化契约测试，并对继承字段及其 `@Schema` 描述、示例、必填性做反射或生成 Schema 检查。未实际生成 OpenAPI 时，把组件名/`allOf` 行为列为未验证，不得从 JSON 未变推断 Schema 未变。
+
 如果仓库存在 `.doc-sync.json` 与 `scripts/doc_sync_check.py`，默认把 `doc-sync` 检查视为本轮收口的必跑项之一。
 
 如果本次改动命中了公开脚本入口，也要补查对应的 `scripts/*.ps1`、`scripts/*.sh` 和文档命令示例是否仍然一致。
@@ -80,4 +87,5 @@ description: 在代码或文档改动后执行最后一轮仓库感知检查。�
 - 复用检查结果，是否存在重复实现或不必要抽象
 - `doc-sync` 是否执行以及结果
 - 实际执行的构建 / 测试 / lint 命令
+- 运行时 JSON 是否变化，以及 Java/OpenAPI/codegen 结构是否变化；不得合并成一个含糊的“接口兼容”结论
 - 残余风险或未验证项

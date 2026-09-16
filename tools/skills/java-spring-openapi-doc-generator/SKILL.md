@@ -66,8 +66,10 @@ description: Generate or improve Spring Boot API definition-layer code and OpenA
 ## 文档化 DTO 与 VO
 
 - 类级加 `@Schema(description = "...")`。
-- 字段级 `@Schema` 至少包含 `description` 与 `example`。
+- 每个对外字段都要有字段级 `@Schema`，包括继承字段、嵌套 DTO/VO 字段及顶层/嵌套 record component；至少包含字段专属的 `description` 与类型匹配的 `example`。
 - 适当时必填字段加 `requiredMode = REQUIRED`。
+- `requiredMode`、OpenAPI `required` 与 `nullable` 是契约，不是装饰。提取共享父类、record 或嵌套类型时必须保留每个端点既有的必填/可空语义；端侧语义不同时不要把注解强行收敛到一个公共声明。
+- Java 重构可能保持运行时 JSON 不变，却改变生成 OpenAPI：嵌套类型提升为共享顶层类型可能改名组件/$ref，公共父类可能产生继承或 `allOf`。分别检查并报告 JSON 与 OpenAPI/codegen，不能笼统称“接口无变化”。
 - 枚举型字符串字段加 `allowableValues`。
 - 请求对象放既有 `model.request.xxx` 风格包，响应对象放 `model.response.xxx`，除非相邻代码有不同既定模式。
 - `LocalDateTime` 字段：项目 web starter 按毫秒序列化时使用 13 位毫秒时间戳示例；以相邻字段证实的约定为准。
@@ -106,10 +108,12 @@ description: Generate or improve Spring Boot API definition-layer code and OpenA
 ## 完成前复核
 
 - 每个端点有 `@Operation`。
-- 每个对调用方重要的 DTO/VO 字段有 `@Schema`。
+- 每个对外 DTO/VO 字段（含继承、嵌套和 record component）都有完整 `@Schema`。
 - 示例真实且格式一致。
 - 枚举、状态与校验语义对 API 消费方可视。
 - 请求/响应字段与源设计示例一致。
+- 对重构的响应类型，用项目生产 ObjectMapper 或等价真实序列化配置比较改前/改后的字段路径、嵌套、JSON 类型、null/省略和单位；再单独比较组件名称、`$ref`/`allOf`、`required` 与 `nullable`。
+- 源 OpenAPI 计划保持稳定时，Java 注解不得与其漂移；恢复意外的 required/nullable 改动，或明确更新已接受契约。
 - 无重复 `HTTP Method + Path` 路由。
 - `docs/api/vX.Y.Z/` 下存在与设计示例一致的可导入 OpenAPI YAML 契约（不得只有 Markdown 契约）。
 - 全部 `LocalDateTime` `@Schema(example)` 值符合项目序列化约定（web starter 按毫秒序列化时用 13 位毫秒时间戳）。

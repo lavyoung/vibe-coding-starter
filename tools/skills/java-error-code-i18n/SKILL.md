@@ -31,11 +31,23 @@ description: Add or adjust business error codes, user-visible exception messages
 - 领域消息保持简洁；上下文已能识别主体时不机械加模块名前缀。
 - 只在必要时保留用户提供的值，绝不暴露密钥或不必要的个人数据。
 
+新增或移动 key 前先按职责分类并选择资源：
+
+- 数字错误码放全局/领域错误资源的对应码段分组。
+- Bean Validation key 放校验资源，约束边界继续使用注解插值参数。
+- 枚举标签、响应展示与通知文本放既有领域 bundle；已有 bundle 时不另建近似文件。
+
+不要在一个分组里混排数字错误码与语义 key。领域 bundle 按稳定职责（状态、支付、资格、处置、通知等）分组，用一个清晰章节注释描述一组 key，而不是给每行加重复注释。
+
+枚举展示文本需要国际化时，把完整、稳定且可搜索的资源 key 显式放在枚举上；key 命名属于枚举的领域，不属于某个消费页面或接口。不要在 Service 里通过改大小写、替换字符或拼接枚举 code 动态推导 key。
+
 ## 验证
 
 - 改变 Bean Validation 消息时，对代表性合法/非法值跑真实 `Validator` 测试。
 - 断言渲染消息包含注解的实际边界且无未解析 `{...}` token。
 - 同一 key 存在于多个 bundle 时逐个维护语言区验证。
+- 直接解析各物理 properties 文件，核对变更 key 集合、重复 key、分组顺序和占位符签名；不要让默认 bundle fallback 掩盖某个语言区缺失。
+- key 重命名或迁移后，全局搜索生产代码、测试和资源，确认旧 key 与旧 bundle 副本均已清除，并通过生产消息解析入口验证新 basename 真正加载。
 - Controller 校验改动用 MockMvc 验证全局异常处理器与项目标准响应形状。
 
 ## 校验清单
@@ -44,6 +56,7 @@ description: Add or adjust business error codes, user-visible exception messages
 - 抛出点使用项目异常工具。
 - Controller 返回类型保持标准包装。
 - 用户可见错误确认 i18n/资源影响。
+- 变更 key 位于正确资源类型与职责分组；“运行时能解析”不能替代资源归属检查。
 - 注解驱动的边界被插值而非写死在文案。
-- 语言区测试渲染值且无未解析占位符。
+- 各物理语言区具有相同的变更 key 与占位符契约，无重复、陈旧或 fallback 掩盖的缺失项。
 - 改动后按仓库编译/测试 skill 验证。

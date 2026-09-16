@@ -30,6 +30,8 @@ description: Write or review Java data access code in MyBatis-Plus style. Use wh
 - 组织/门店、状态、创建时间等索引对齐的业务过滤在需要时显式；租户与逻辑删除按上面验证过的拦截器规则。
 - 分页读用 `selectPage(req, wrapper)` 且 wrapper 保持确定性。
 - `last("limit 1")` 或 `last("limit 2")` 仅当有界读是有意的且周围代码检查其含义时使用。
+- 多个调用方若选择列、关联、聚合、分组与结果类型相同，仅用户/组织/资源可见范围谓词不同，优先复用一个 Mapper 方法和一个动态 SQL/Wrapper 查询；各 Service 入口先解析并校验范围，Mapper 只追加已提供的条件。
+- 少量独立条件直接使用参数表达；不要仅为区分调用端引入 `Scope` 枚举、模式标志、策略或查询 record。明确记录每个 null 与空集合语义：null 若表示不限制，空授权集合必须生成不匹配条件（如 `AND 1 = 0`），绝不能退化成全量查询。
 
 ## 性能规则
 
@@ -52,4 +54,5 @@ description: Write or review Java data access code in MyBatis-Plus style. Use wh
 - 确认新增 mapper 方法归属既有业务 mapper，而不是新抽象层。
 - 确认原始 SQL 有显式逻辑删除谓词且不重复租户谓词。
 - 确认 ignore-tenant 查询只返回定位符，并随后在目标租户复检。
+- 确认仅可见范围不同的重复 SQL 已评估复用，且 null/空集合条件有 fail-closed 测试。
 - 改动后按仓库编译/测试 skill 验证。
